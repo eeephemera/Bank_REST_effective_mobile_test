@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.25.xsd">
+
+    <changeSet id="005" author="bank-system">
+        <comment>Insert sample users</comment>
+        <insert tableName="users">
+            <column name="username">admin</column>
+            <column name="password">$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi</column>
+            <column name="email">admin@bank.com</column>
+            <column name="full_name">System Administrator</column>
+            <column name="role">ADMIN</column>
+            <column name="created_at">2024-01-01 00:00:00</column>
+            <column name="updated_at">2024-01-01 00:00:00</column>
+            <column name="enabled">true</column>
+        </insert>
+        
+        <insert tableName="users">
+            <column name="username">user1</column>
+            <column name="password">$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi</column>
+            <column name="email">user1@example.com</column>
+            <column name="full_name">John Doe</column>
+            <column name="role">USER</column>
+            <column name="created_at">2024-01-01 00:00:00</column>
+            <column name="updated_at">2024-01-01 00:00:00</column>
+            <column name="enabled">true</column>
+        </insert>
+        
+        <insert tableName="users">
+            <column name="username">user2</column>
+            <column name="password">$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi</column>
+            <column name="email">user2@example.com</column>
+            <column name="full_name">Jane Smith</column>
+            <column name="role">USER</column>
+            <column name="created_at">2024-01-01 00:00:00</column>
+            <column name="updated_at">2024-01-01 00:00:00</column>
+            <column name="enabled">true</column>
+        </insert>
+    </changeSet>
+
+    <changeSet id="006" author="bank-system">
+        <comment>Insert sample bank cards</comment>
+        <insert tableName="bank_cards">
+            <column name="card_number">1234567890123456</column>
+            <column name="card_holder">John Doe</column>
+            <column name="expiry_date">2025-12-31</column>
+            <column name="status">ACTIVE</column>
+            <column name="balance">1000.00</column>
+            <column name="user_id">2</column>
+            <column name="created_at">2024-01-01 00:00:00</column>
+            <column name="updated_at">2024-01-01 00:00:00</column>
+        </insert>
+        
+        <insert tableName="bank_cards">
+            <column name="card_number">2345678901234567</column>
+            <column name="card_holder">John Doe</column>
+            <column name="expiry_date">2026-06-30</column>
+            <column name="status">ACTIVE</column>
+            <column name="balance">500.00</column>
+            <column name="user_id">2</column>
+            <column name="created_at">2024-01-01 00:00:00</column>
+            <column name="updated_at">2024-01-01 00:00:00</column>
+        </insert>
+        
+        <insert tableName="bank_cards">
+            <column name="card_number">3456789012345678</column>
+            <column name="card_holder">Jane Smith</column>
+            <column name="expiry_date">2025-09-30</column>
+            <column name="status">ACTIVE</column>
+            <column name="balance">750.00</column>
+            <column name="user_id">3</column>
+            <column name="created_at">2024-01-01 00:00:00</column>
+            <column name="updated_at">2024-01-01 00:00:00</column>
+        </insert>
+        
+        <insert tableName="bank_cards">
+            <column name="card_number">4567890123456789</column>
+            <column name="card_holder">Jane Smith</column>
+            <column name="expiry_date">2024-03-31</column>
+            <column name="status">BLOCKED</column>
+            <column name="balance">0.00</column>
+            <column name="user_id">3</column>
+            <column name="created_at">2024-01-01 00:00:00</column>
+            <column name="updated_at">2024-01-01 00:00:00</column>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog> 

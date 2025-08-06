@@ -1,0 +1,416 @@
+openapi: 3.0.3
+info:
+  title: Bank Cards Management API
+  description: REST API for managing bank cards with security and user management
+  version: 1.0.0
+  contact:
+    name: Bank System Support
+    email: support@bank.com
+
+servers:
+  - url: http://localhost:8080/api
+    description: Development server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    AuthRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          description: User username
+        password:
+          type: string
+          description: User password
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT token
+        type:
+          type: string
+          default: Bearer
+        username:
+          type: string
+        role:
+          type: string
+
+    BankCardDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        maskedCardNumber:
+          type: string
+        cardHolder:
+          type: string
+        expiryDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [ACTIVE, BLOCKED, EXPIRED]
+        balance:
+          type: number
+        userId:
+          type: integer
+        username:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateCardRequest:
+      type: object
+      required:
+        - cardHolder
+        - userId
+        - expiryDate
+      properties:
+        cardHolder:
+          type: string
+        userId:
+          type: integer
+        expiryDate:
+          type: string
+          format: date
+        cardNumber:
+          type: string
+          pattern: '^[0-9]{16}$'
+
+    TransferRequest:
+      type: object
+      required:
+        - fromCardId
+        - toCardId
+        - amount
+      properties:
+        fromCardId:
+          type: integer
+        toCardId:
+          type: integer
+        amount:
+          type: number
+          minimum: 0.01
+        description:
+          type: string
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        fromCard:
+          $ref: '#/components/schemas/BankCardDto'
+        toCard:
+          $ref: '#/components/schemas/BankCardDto'
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [PENDING, COMPLETED, FAILED, CANCELLED]
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        description:
+          type: string
+
+paths:
+  /auth/login:
+    post:
+      summary: User login
+      description: Authenticate user and return JWT token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '200':
+          description: Successful authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+
+  /auth/register:
+    post:
+      summary: User registration
+      description: Register a new user
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+                - email
+                - fullName
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                fullName:
+                  type: string
+                role:
+                  type: string
+                  enum: [USER, ADMIN]
+                  default: USER
+      responses:
+        '200':
+          description: User created successfully
+
+  /cards:
+    get:
+      summary: Get all cards
+      description: Get all cards in the system (Admin only)
+      tags:
+        - Bank Cards
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of cards
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BankCardDto'
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+                  size:
+                    type: integer
+                  number:
+                    type: integer
+
+    post:
+      summary: Create a new card
+      description: Create a new bank card (Admin only)
+      tags:
+        - Bank Cards
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCardRequest'
+      responses:
+        '201':
+          description: Card created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankCardDto'
+
+  /cards/{cardId}:
+    get:
+      summary: Get card by ID
+      description: Get card details by ID
+      tags:
+        - Bank Cards
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankCardDto'
+
+  /cards/user/{userId}:
+    get:
+      summary: Get user cards
+      description: Get all cards for a specific user
+      tags:
+        - Bank Cards
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of user cards
+
+  /cards/{cardId}/block:
+    put:
+      summary: Block card
+      description: Block a card
+      tags:
+        - Bank Cards
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card blocked successfully
+
+  /cards/{cardId}/activate:
+    put:
+      summary: Activate card
+      description: Activate a blocked card
+      tags:
+        - Bank Cards
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card activated successfully
+
+  /transactions/transfer:
+    post:
+      summary: Transfer between cards
+      description: Transfer money between user's own cards
+      tags:
+        - Transactions
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '201':
+          description: Transfer completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+
+  /transactions/user/{userId}:
+    get:
+      summary: Get user transactions
+      description: Get all transactions for a specific user
+      tags:
+        - Transactions
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of user transactions
+
+  /transactions/card/{cardId}:
+    get:
+      summary: Get card transactions
+      description: Get all transactions for a specific card
+      tags:
+        - Transactions
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of card transactions
